@@ -11,6 +11,7 @@
 class QButtonGroup;
 class QCheckBox;
 class QComboBox;
+class QDoubleSpinBox;
 class QFontComboBox;
 class QGroupBox;
 class QPlainTextEdit;
@@ -46,6 +47,25 @@ private:
     QSpinBox *m_height;
     QCheckBox *m_keepAspect = nullptr;
     QButtonGroup *m_anchor = nullptr;
+};
+
+// Export As options: the size of the exported copy (as a percentage or in pixels, always in
+// proportion) and, for JPEG and WebP, the quality.
+class ExportDialog : public QDialog {
+    Q_OBJECT
+public:
+    ExportDialog(const QSize &current, bool withQuality, int quality, QWidget *parent = nullptr);
+    QSize exportSize() const;
+    int quality() const;  // 0 when the format has no quality setting
+
+private:
+    void setScale(double percent, QSpinBox *except);
+
+    QSize m_current;
+    QDoubleSpinBox *m_scale;
+    QSpinBox *m_width;
+    QSpinBox *m_height;
+    QSpinBox *m_quality = nullptr;
 };
 
 // Creates or edits the text of a text layer.

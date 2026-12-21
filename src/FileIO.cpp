@@ -479,9 +479,11 @@ bool hasQuality(const QString &path)
     return suffix == "jpg" || suffix == "jpeg" || suffix == "webp";
 }
 
-bool exportImage(const Document *doc, const QString &path, QString *error, int quality)
+bool exportImage(const Document *doc, const QString &path, QString *error, int quality, QSize size)
 {
     QImage img = doc->flattened();
+    if (size.isValid() && size != img.size())
+        img = img.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     const QString suffix = QFileInfo(path).suffix().toLower();
     const bool noAlpha = suffix == "jpg" || suffix == "jpeg" || suffix == "bmp";
     if (noAlpha) {

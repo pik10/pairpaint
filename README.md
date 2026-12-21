@@ -70,7 +70,7 @@ You can also [build from source](#building).
   makes a flattened PNG, JPEG, WebP, … copy to share. **Photoshop PSD** import (RGB, grayscale,
   CMYK; 8/16-bit; raw/RLE/ZIP; layers, groups, masks, vector masks, clipping masks, Fill, all blend modes,
   adjustment layers, fill and shape layers, drop shadow / outer glow / stroke effects) and layered export; open/export PNG, JPEG,
-  WebP, BMP, TIFF, GIF, … (with a quality setting for JPEG and WebP); open **HEIC** photos from iPhones
+  WebP, BMP, TIFF, GIF, … (with a scale option for a smaller copy, and a quality setting for JPEG and WebP); open **HEIC** photos from iPhones
   (on Windows this uses the system's "HEIF Image Extensions" and "HEVC Video Extensions"); photos with a
   wide-gamut color profile (Display P3, Adobe RGB) are converted to sRGB; clipboard copy/paste; drag and drop
 

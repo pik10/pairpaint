@@ -8,6 +8,7 @@
 #include <QColorDialog>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QFontComboBox>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -165,6 +166,69 @@ QPoint SizeDialog::offset() const
     const QSize n = newSize();
     return QPoint((n.width() - m_current.width()) * ax / 2, (n.height() - m_current.height()) * ay / 2);
 }
+
+// ---------------------------------------------------------------------------
+
+ExportDialog::ExportDialog(const QSize &current, bool withQuality, int quality, QWidget *parent)
+    : QDialog(parent), m_current(current)
+{
+    setWindowTitle(tr("Export As"));
+    m_scale = new QDoubleSpinBox;
+    m_scale->setRange(0.1, 100);
+    m_scale->setDecimals(1);
+    m_scale->setValue(100);
+    m_scale->setSuffix(tr(" %"));
+    m_width = pixelSpin(current.width());
+    m_width->setRange(1, current.width());
+    m_height = pixelSpin(current.height());
+    m_height->setRange(1, current.height());
+
+    connect(m_scale, &QDoubleSpinBox::valueChanged, this, [this](double p) { setScale(p, nullptr); });
+    connect(m_width, &QSpinBox::valueChanged, this,
+            [this](int w) { setScale(100.0 * w / m_current.width(), m_width); });
+    connect(m_height, &QSpinBox::valueChanged, this,
+            [this](int h) { setScale(100.0 * h / m_current.height(), m_height); });
+
+    auto *form = new QFormLayout;
+    form->addRow(tr("Image size:"), new QLabel(tr("%1 × %2 px").arg(current.width()).arg(current.height())));
+    form->addRow(tr("Scale:"), m_scale);
+    form->addRow(tr("Width:"), m_width);
+    form->addRow(tr("Height:"), m_height);
+    if (withQuality) {
+        m_quality = new QSpinBox;
+        m_quality->setRange(1, 100);
+        m_quality->setValue(quality);
+        m_quality->setToolTip(tr("Higher is better but makes a larger file"));
+        form->addRow(tr("Quality:"), m_quality);
+    }
+    auto *note = new QLabel(tr("Only the exported copy is scaled; the image you are editing keeps its size."));
+    note->setWordWrap(true);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+
+    auto *layout = new QVBoxLayout(this);
+    layout->addLayout(form);
+    layout->addWidget(note);
+    layout->addWidget(buttons);
+}
+
+// Keeps the three size fields in step; `except` is the one being typed in (left untouched).
+void ExportDialog::setScale(double percent, QSpinBox *except)
+{
+    QSignalBlocker a(m_scale), b(m_width), c(m_height);
+    if (except)
+        m_scale->setValue(percent);
+    if (except != m_width)
+        m_width->setValue(std::max(1, qRound(m_current.width() * percent / 100)));
+    if (except != m_height)
+        m_height->setValue(std::max(1, qRound(m_current.height() * percent / 100)));
+}
+
+QSize ExportDialog::exportSize() const { return {m_width->value(), m_height->value()}; }
+
+int ExportDialog::quality() const { return m_quality ? m_quality->value() : 0; }
 
 // ---------------------------------------------------------------------------
 

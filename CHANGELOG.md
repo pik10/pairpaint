@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Export As** can make a smaller copy: set a scale (%) or a width or height in pixels, and the
+  exported file is scaled while the image you are editing keeps its size. JPEG and WebP quality
+  is set in the same dialog.
+
 ## 0.10.0 — 2026-10-12
 
 ### New

@@ -8,6 +8,7 @@
 #include "Autosave.h"
 #include "Blending.h"
 #include "Canvas.h"
+#include "Dialogs.h"
 #include "Document.h"
 #include "FileIO.h"
 #include "Heif.h"
@@ -24,6 +25,7 @@
 #include <QColorSpace>
 #include <QColorTransform>
 #include <QDir>
+#include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <limits>
 #include <QImageReader>
@@ -36,6 +38,7 @@
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QRandomGenerator>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QStyleFactory>
@@ -2028,6 +2031,25 @@ static void testSaveAndExport(MainWindow &w)
     photo.applyToActive("Invert", [](const QImage &img) { return Filters::invert(img); });
     CHECK(photo.isModified() && !MainWindow::hasLayeredContent(&photo));
     CHECK(w.exportTo(&photo, tmpPath("copy.png"), 0, &err) && photo.isModified());  // a copy elsewhere: still unsaved
+    // A scaled copy: the file is smaller, the document keeps its size, and over the original it
+    // doesn't count as saved.
+    CHECK(w.exportTo(&photo, tmpPath("half.png"), 0, &err, QSize(20, 15)) && QImage(tmpPath("half.png")).size() == QSize(20, 15));
+    CHECK(photo.size() == QSize(40, 30));
+    {   // The dialog keeps scale, width and height in proportion.
+        ExportDialog dlg(QSize(400, 300), true, 80);
+        auto *scale = dlg.findChild<QDoubleSpinBox *>();
+        const auto spins = dlg.findChildren<QSpinBox *>();
+        CHECK(scale && spins.size() == 3 && dlg.exportSize() == QSize(400, 300) && dlg.quality() == 80);
+        if (scale && spins.size() == 3) {
+            scale->setValue(50);
+            CHECK(dlg.exportSize() == QSize(200, 150));
+            spins[0]->setValue(100);  // width
+            CHECK(dlg.exportSize() == QSize(100, 75) && qFuzzyCompare(scale->value(), 25.0));
+        }
+        CHECK(ExportDialog(QSize(10, 10), false, 92).quality() == 0);
+    }
+    CHECK(w.exportTo(&photo, tmpPath("photo.jpg"), 90, &err, QSize(20, 15)) && photo.isModified()
+          && QImage(tmpPath("photo.jpg")).size() == QSize(20, 15));
     CHECK(w.exportTo(&photo, tmpPath("photo.jpg"), 90, &err) && !photo.isModified() && QFile::exists(tmpPath("photo.jpg")));
     // With layers, the JPEG can't hold everything: still unsaved.
     photo.addLayer();

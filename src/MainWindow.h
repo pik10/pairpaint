@@ -40,7 +40,7 @@ public:
     QString suggestedExportPath(const Document *d) const;
     // Writes a flattened copy. Exporting back over the image the document was opened from, when
     // nothing would be lost, counts as saving it (no "unsaved changes" question on closing).
-    bool exportTo(Document *d, const QString &path, int quality, QString *error);
+    bool exportTo(Document *d, const QString &path, int quality, QString *error, QSize size = {});
     // Opens recovery copies as unsaved documents; returns the copies that couldn't be opened.
     QList<Autosave::Recovered> restoreRecovered(const QList<Autosave::Recovered> &copies);
 

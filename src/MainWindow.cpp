@@ -1151,17 +1151,14 @@ void MainWindow::exportDocument()
         return;
     if (QFileInfo(path).suffix().isEmpty())
         path += QStringLiteral(".png");
-    int quality = 0;
-    if (FileIO::hasQuality(path)) {
-        bool ok = false;
-        quality = QInputDialog::getInt(this, tr("Export As"), tr("Quality (1–100, higher is better but larger):"),
-                                       QSettings().value("exportQuality", 92).toInt(), 1, 100, 1, &ok);
-        if (!ok)
-            return;
+    ExportDialog options(d->size(), FileIO::hasQuality(path), QSettings().value("exportQuality", 92).toInt(), this);
+    if (options.exec() != QDialog::Accepted)
+        return;
+    const int quality = options.quality();
+    if (quality > 0)
         QSettings().setValue("exportQuality", quality);
-    }
     QString error;
-    if (!exportTo(d, path, quality, &error))
+    if (!exportTo(d, path, quality, &error, options.exportSize()))
         QMessageBox::critical(this, tr("Export"), tr("Could not export:\n%1").arg(error));
     else
         statusBar()->showMessage(tr("Exported %1").arg(QFileInfo(path).fileName()), 3000);
@@ -1197,11 +1194,13 @@ QString MainWindow::suggestedExportPath(const Document *d) const
     return fi.path() + QLatin1Char('/') + fi.completeBaseName() + QStringLiteral(".png");
 }
 
-bool MainWindow::exportTo(Document *d, const QString &path, int quality, QString *error)
+bool MainWindow::exportTo(Document *d, const QString &path, int quality, QString *error, QSize size)
 {
-    if (!FileIO::exportImage(d, path, error, quality))
+    if (!FileIO::exportImage(d, path, error, quality, size))
         return false;
-    if (!d->filePath().isEmpty() && QFileInfo(path) == QFileInfo(d->filePath()) && !hasLayeredContent(d))
+    const bool fullSize = !size.isValid() || size == d->size();
+    // A scaled copy over the file it came from doesn't hold the full image: still unsaved.
+    if (fullSize && !d->filePath().isEmpty() && QFileInfo(path) == QFileInfo(d->filePath()) && !hasLayeredContent(d))
         d->undoStack()->setClean();  // the file it came from now has the changes: nothing is unsaved
     return true;
 }
