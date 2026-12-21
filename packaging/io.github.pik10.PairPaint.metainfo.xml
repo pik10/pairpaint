@@ -51,6 +51,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.10.2" date="2026-12-21">
+      <description>
+        <p>Tab hides all panels to give the canvas the whole window, and Tab again brings them back.</p>
+      </description>
+    </release>
     <release version="0.10.1" date="2026-12-21">
       <description>
         <p>Export As can make a smaller copy: set a scale or a width or height in pixels, and only the exported file is scaled. JPEG and WebP quality is set in the same dialog.</p>

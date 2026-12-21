@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.2 — 2026-12-21
 
 ### New
 - **Tab** hides all panels to give the canvas the whole window; Tab again brings them back
