@@ -2044,6 +2044,12 @@ static void testPanelsToggle(MainWindow &w)
         d->hide();
     tab->trigger();
     CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    // A real Tab keypress, delivered through the window as the system does, reaches the shortcut.
+    qobject_cast<Canvas *>(w.findChild<QTabWidget *>()->currentWidget())->setFocus();
+    QTest::keyClick(w.windowHandle(), Qt::Key_Tab);
+    CHECK(std::all_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    QTest::keyClick(w.windowHandle(), Qt::Key_Tab);
+    CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
     // Typing in a field: Tab leaves the panels alone.
     auto *field = new QLineEdit;  // stands in for a layer name or a tool option being typed in
     w.statusBar()->addWidget(field);
@@ -2051,6 +2057,9 @@ static void testPanelsToggle(MainWindow &w)
     field->setFocus();
     CHECK(QApplication::focusWidget() == field);
     tab->trigger();
+    CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    field->setFocus();
+    QTest::keyClick(w.windowHandle(), Qt::Key_Tab);
     CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
     delete field;
 }
