@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Tab** hides all panels to give the canvas the whole window; Tab again brings them back
+  (View > Panels > Show/Hide All Panels). While you are typing in a field, Tab still moves to the
+  next field.
+
 ## 0.10.1 — 2026-12-21
 
 ### New

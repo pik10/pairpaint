@@ -16,6 +16,7 @@ class LayersPanel;
 class QLabel;
 class QMenu;
 class QCheckBox;
+class QDockWidget;
 class QFontComboBox;
 class QSpinBox;
 class QTabWidget;
@@ -58,6 +59,7 @@ private:
     Document *doc() const;
 
     void createDocks();
+    void togglePanels();
     void createMenus();
     void createToolBox();
     void createOptionsBar();
@@ -108,6 +110,8 @@ private:
     QTabWidget *m_tabs;
     LayersPanel *m_layers;
     QMenu *m_viewMenu = nullptr;
+    QList<QDockWidget *> m_docks;
+    QList<QDockWidget *> m_panelsHiddenByTab;
     QMenu *m_recentMenu = nullptr;
     QList<QAction *> m_docActions;
     QList<QAction *> m_toolActions;

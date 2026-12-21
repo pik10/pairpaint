@@ -25,6 +25,7 @@
 #include <QColorSpace>
 #include <QColorTransform>
 #include <QDir>
+#include <QDockWidget>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <limits>
@@ -32,6 +33,7 @@
 #include <QKeyEvent>
 #include <QLockFile>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPainterPath>
@@ -2012,6 +2014,47 @@ static void testPhotoFixes()
     }
 }
 
+// Tab hides the open panels and brings the same ones back; while typing in a field it moves focus.
+static void testPanelsToggle(MainWindow &w)
+{
+    const auto docks = w.findChildren<QDockWidget *>();
+    QDockWidget *history = nullptr;
+    for (QDockWidget *d : docks)
+        if (d->windowTitle() == "History")
+            history = d;
+    CHECK(docks.size() == 3 && history);
+    if (!history)
+        return;
+    for (QDockWidget *d : docks)
+        d->show();
+    history->hide();  // closed by hand: stays closed after hiding and showing the rest
+    QAction *tab = action(&w, "Show/Hide All Panels");
+    CHECK(tab && tab->shortcut() == QKeySequence(Qt::Key_Tab));
+    if (!tab)
+        return;
+    w.activateWindow();
+    CHECK(QTest::qWaitForWindowActive(&w));
+    qobject_cast<Canvas *>(w.findChild<QTabWidget *>()->currentWidget())->setFocus();
+    tab->trigger();
+    CHECK(std::all_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    tab->trigger();
+    CHECK(history->isHidden() && std::count_if(docks.begin(), docks.end(), [](QDockWidget *d) { return !d->isHidden(); }) == 2);
+    // All closed by hand: Tab opens them all.
+    for (QDockWidget *d : docks)
+        d->hide();
+    tab->trigger();
+    CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    // Typing in a field: Tab leaves the panels alone.
+    auto *field = new QLineEdit;  // stands in for a layer name or a tool option being typed in
+    w.statusBar()->addWidget(field);
+    field->show();
+    field->setFocus();
+    CHECK(QApplication::focusWidget() == field);
+    tab->trigger();
+    CHECK(std::none_of(docks.begin(), docks.end(), [](QDockWidget *d) { return d->isHidden(); }));
+    delete field;
+}
+
 // Save writes only layered files (.pairpaint, .psd); flat images are exported. Exporting a
 // simple edit back over the image it came from counts as saving it.
 static void testSaveAndExport(MainWindow &w)
@@ -2870,6 +2913,7 @@ int main(int argc, char **argv) {
     testPhotoFixes();
     testHeic();
     testSaveAndExport(w);
+    testPanelsToggle(w);
     testAutosave();
     {
         // Regression: destroying a window with unsaved changes used to crash.

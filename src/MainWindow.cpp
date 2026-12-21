@@ -14,6 +14,7 @@
 #include "LayersPanel.h"
 #include "ToolSettings.h"
 
+#include <QAbstractSpinBox>
 #include <QActionGroup>
 #include <QApplication>
 #include <QCheckBox>
@@ -33,6 +34,7 @@
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QLocale>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -43,6 +45,7 @@
 #include <QRegularExpression>
 #include <QScreen>
 #include <QSignalBlocker>
+#include <QTextEdit>
 #include <QSettings>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -244,6 +247,35 @@ void MainWindow::createDocks()
     m_viewMenu->addAction(layersDock->toggleViewAction());
     m_viewMenu->addAction(historyDock->toggleViewAction());
     m_viewMenu->addAction(colorDock->toggleViewAction());
+    m_docks = {layersDock, historyDock, colorDock};
+    m_viewMenu->addSeparator();
+    addAction(m_viewMenu, tr("Show/Hide &All Panels"), QKeySequence(Qt::Key_Tab), [this] { togglePanels(); });
+}
+
+// Tab hides every open panel to give the canvas the whole window; Tab again brings back the
+// ones it hid (or all of them, if they were closed one by one).
+void MainWindow::togglePanels()
+{
+    // While typing in a field (a layer name, a tool option), Tab moves to the next field as usual.
+    QWidget *focus = QApplication::focusWidget();
+    if (qobject_cast<QLineEdit *>(focus) || qobject_cast<QAbstractSpinBox *>(focus)
+        || qobject_cast<QPlainTextEdit *>(focus) || qobject_cast<QTextEdit *>(focus)) {
+        focusNextChild();
+        return;
+    }
+    QList<QDockWidget *> open;
+    for (QDockWidget *d : std::as_const(m_docks))
+        if (!d->isHidden())
+            open << d;
+    if (!open.isEmpty()) {
+        m_panelsHiddenByTab = open;
+        for (QDockWidget *d : std::as_const(open))
+            d->hide();
+        return;
+    }
+    for (QDockWidget *d : m_panelsHiddenByTab.isEmpty() ? m_docks : m_panelsHiddenByTab)
+        d->show();
+    m_panelsHiddenByTab.clear();
 }
 
 void MainWindow::createMenus()

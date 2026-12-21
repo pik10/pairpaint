@@ -115,6 +115,7 @@ cmake --build build -j
 | Paint Bucket / Gradient | K / G | | Hue/Sat, Invert, Desaturate | Ctrl+U, Ctrl+I, Ctrl+Shift+U |
 | Line / Rect / Ellipse | N / U / Shift+U | | Export | Ctrl+Shift+E |
 | Text / Hand / Zoom | T / H / Z | | Rulers / guides / snap | Ctrl+R / Ctrl+; / Ctrl+Shift+; |
+| | | | Show/hide all panels | Tab |
 
 Selection modifiers: Shift adds, Alt or Ctrl subtracts, Shift+Alt intersects.
 Clone Stamp / Healing Brush: Alt-click (or Ctrl-click) sets the source point.
