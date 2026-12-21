@@ -37,7 +37,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 4
 
       - name: Test
         env:
@@ -65,7 +65,7 @@ jobs:
       - name: Build with sanitizers
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DPAIRPAINT_SANITIZE=ON
-          cmake --build build --parallel
+          cmake --build build --parallel 4
 
       - name: Test
         env:

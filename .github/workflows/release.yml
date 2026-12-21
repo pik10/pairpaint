@@ -46,14 +46,14 @@ jobs:
         run: |
           git clone --depth 1 --branch v1.1.3 https://github.com/strukturag/libde265.git
           cmake -S libde265 -B libde265/build -DCMAKE_BUILD_TYPE=Release -DENABLE_SDL=OFF -DENABLE_ENCODER=OFF
-          cmake --build libde265/build --parallel
+          cmake --build libde265/build --parallel 4
           sudo cmake --install libde265/build
           git clone --depth 1 --branch v1.23.6 https://github.com/strukturag/libheif.git
           cmake -S libheif -B libheif/build -DCMAKE_BUILD_TYPE=Release -DENABLE_PLUGIN_LOADING=OFF \
             -DWITH_LIBDE265=ON -DWITH_X265=OFF -DWITH_X264=OFF -DWITH_OpenH264_DECODER=OFF \
             -DWITH_AOM_DECODER=OFF -DWITH_AOM_ENCODER=OFF -DWITH_DAV1D=OFF -DWITH_LIBSHARPYUV=OFF \
             -DWITH_EXAMPLES=OFF -DWITH_GDK_PIXBUF=OFF -DBUILD_TESTING=OFF -DBUILD_DOCUMENTATION=OFF
-          cmake --build libheif/build --parallel
+          cmake --build libheif/build --parallel 4
           sudo cmake --install libheif/build
           sudo ldconfig
 
@@ -62,7 +62,7 @@ jobs:
           set -o pipefail
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DPAIRPAINT_BUILD_TESTS=OFF 2>&1 | tee configure.log
           grep -q "HEIC/HEIF support: libheif" configure.log  # never ship without it
-          cmake --build build --parallel
+          cmake --build build --parallel 4
           DESTDIR="$PWD/AppDir" cmake --install build
 
       - name: Package AppImage
@@ -118,7 +118,7 @@ jobs:
       - name: Build
         run: |
           cmake -S . -B build -DPAIRPAINT_BUILD_TESTS=OFF
-          cmake --build build --config Release --parallel
+          cmake --build build --config Release --parallel 4
 
       - name: Collect the app and everything it needs
         shell: pwsh
@@ -188,7 +188,7 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPAIRPAINT_BUILD_TESTS=OFF \
             -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-          cmake --build build --parallel
+          cmake --build build --parallel 4
 
       - name: Bundle Qt into the app
         run: |
