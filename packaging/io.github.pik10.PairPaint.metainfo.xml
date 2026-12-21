@@ -51,6 +51,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.10.1" date="2026-12-21">
+      <description>
+        <p>Export As can make a smaller copy: set a scale or a width or height in pixels, and only the exported file is scaled. JPEG and WebP quality is set in the same dialog.</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-10-12">
       <description>
         <p>A Remove tool and Content-Aware Fill that make unwanted objects disappear into their surroundings, a Quick Selection tool that selects an object up to its edges as you paint, and distort and perspective in Free Transform. 16-bit files are no longer overwritten with 8-bit copies without asking.</p>

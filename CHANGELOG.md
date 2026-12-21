@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.1 — 2026-12-21
 
 ### New
 - **Export As** can make a smaller copy: set a scale (%) or a width or height in pixels, and the
